@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoteSphere - Premium Study Notes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        /* ... (Aapke saare CSS styles yahaan hain) ... */
+        body { font-family: 'Poppins', sans-serif; }
+        .glass-card { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.3); }
+        .header-glass { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+        .gradient-text { background: linear-gradient(to right, #4f46e5, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .blob1 { position: absolute; top: -100px; left: -100px; width: 400px; height: 400px; background: linear-gradient(180deg, rgba(79, 70, 229, 0.2), rgba(236, 72, 153, 0.2)); border-radius: 50%; filter: blur(100px); z-index: -10; animation: move-blob-1 20s infinite alternate; }
+        .blob2 { position: absolute; bottom: -150px; right: -150px; width: 500px; height: 500px; background: linear-gradient(180deg, rgba(236, 72, 153, 0.15), rgba(79, 70, 229, 0.15)); border-radius: 50%; filter: blur(120px); z-index: -10; animation: move-blob-2 25s infinite alternate; }
+        @keyframes move-blob-1 { from { transform: translate(0, 0) scale(1); } to { transform: translate(100px, 50px) scale(1.1); } }
+        @keyframes move-blob-2 { from { transform: translate(0, 0) scale(1.2); } to { transform: translate(-100px, -50px) scale(1); } }
+        .mcq-font { font-family: 'Poppins', sans-serif; }
+        .subject-tab { transition: all 0.3s ease; transform-origin: bottom; }
+        .subject-tab.active { background: linear-gradient(to right, #4f46e5, #ec4899); color: white; transform: translateY(-5px) scale(1.05); box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.4); }
+        #quiz-box { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.3); transition: transform 0.5s ease, opacity 0.5s ease; }
+        .quiz-option { border: 2px solid transparent; transition: all 0.3s ease; cursor: pointer; }
+        .quiz-option:hover { transform: translateX(10px); border-color: #4f46e5; }
+        .quiz-option.correct { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #166534; transform: translateX(0); }
+        .quiz-option.incorrect { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b; transform: translateX(0); }
+        .quiz-option.disabled { pointer-events: none; cursor: not-allowed; }
+        #result-modal-content { animation: slide-in-bottom 0.5s forwards ease-out; }
+        @keyframes slide-in-bottom { from { opacity: 0; transform: translateY(50px) scale(0.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .score-circle { stroke-dasharray: 283; stroke-dashoffset: 283; transition: stroke-dashoffset 1.5s ease-out; }
+        .fade-in-up { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease-out, transform 0.6s ease-out; }
+        .fade-in { opacity: 0; transition: opacity 0.8s ease-out; }
+        .visible { opacity: 1; transform: translateY(0); }
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid #4f46e5; border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .explanation-box { background: #f8faff; border-left: 4px solid #4f46e5; animation: fade-in-explanation 0.5s ease-out; }
+        @keyframes fade-in-explanation { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800 overflow-x-hidden">
+    <!-- ... (Aapka saara HTML code [Header, Hero, Features, etc.] yahaan hai) ... -->
+    <div class="relative min-h-screen">
+        <div class="blob1"></div>
+        <div class="blob2"></div>
+
+        <!-- Header -->
+        <header id="header" class="fixed top-0 left-0 right-0 z-40 transition-all duration-300 header-glass">
+            <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+                <h1 class="text-3xl font-bold gradient-text">NoteSphere</h1>
+                <nav class="hidden md:flex space-x-6">
+                    <a href="#hero" class="text-gray-600 hover:text-indigo-600 transition">Home</a>
+                    <a href="#features" class="text-gray-600 hover:text-indigo-600 transition">Features</a>
+                    <a href="#notes" class="text-gray-600 hover:text-indigo-600 transition">Notes</a>
+                    <a href="#mcq-test" class="text-gray-600 hover:text-indigo-600 transition">Practice MCQs</a>
+                    <a href="#faq" class="text-gray-600 hover:text-indigo-600 transition">FAQ</a>
+                </nav>
+                <button class="md:hidden text-gray-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                </button>
+            </div>
+        </header>
+
+        <main class="relative z-10">
+            <!-- Hero Section -->
+            <section id="hero" class="pt-32 pb-20 min-h-screen flex items-center">
+                <div class="container mx-auto px-6 text-center">
+                    <div class="max-w-3xl mx-auto">
+                        <h2 class="text-5xl md:text-6xl font-bold mb-6 fade-in-up">
+                            Ace Your Exams with <span class="gradient-text">Premium Study Notes</span>
+                        </h2>
+                        <p class="text-lg text-gray-600 mb-10 fade-in-up" style="transition-delay: 200ms;">
+                            High-quality, curated notes for engineering and computer science students. Stop searching, start studying.
+                        </p>
+                        <a href="#notes" class="bg-indigo-600 text-white px-8 py-3 rounded-full text-lg font-semibold hover:bg-indigo-700 transition-transform transform hover:scale-105 shadow-lg fade-in-up" style="transition-delay: 400ms;">
+                            Browse Notes
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Features Section -->
+            <section id="features" class="py-20 bg-white">
+                <div class="container mx-auto px-6">
+                    <div class="text-center mb-16">
+                        <h2 class="text-4xl font-bold mb-4 fade-in-up">Why Choose NoteSphere?</h2>
+                        <p class="text-gray-600 max-w-2xl mx-auto fade-in-up" style="transition-delay: 100ms;">
+                            We provide more than just notes. We provide a complete learning solution.
+                        </p>
+                    </div>
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <!-- Feature Card 1 -->
+                        <div class="text-center p-8 glass-card rounded-2xl shadow-lg fade-in-up" style="transition-delay: 200ms;">
+                            <div class="bg-indigo-100 text-indigo-600 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-6">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">Expert Curated</h3>
+                            <p class="text-gray-600">All notes are prepared by subject matter experts and top-performing students.</p>
+                        </div>
+                        <!-- Feature Card 2 -->
+                        <div class="text-center p-8 glass-card rounded-2xl shadow-lg fade-in-up" style="transition-delay: 300ms;">
+                            <div class="bg-pink-100 text-pink-600 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-6">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">AI-Powered Tools</h3>
+                            <p class="text-gray-600">Get instant AI summaries, explanations, and practice quizzes for every topic.</p>
+                        </div>
+                        <!-- Feature Card 3 -->
+                        <div class="text-center p-8 glass-card rounded-2xl shadow-lg fade-in-up" style="transition-delay: 400ms;">
+                            <div class="bg-green-100 text-green-600 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-6">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">Always Updated</h3>
+                            <p class="text-gray-600">Our content is constantly updated to match the latest syllabus and exam patterns.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Featured Notes Section -->
+            <section id="notes" class="py-20">
+                <div class="container mx-auto px-6">
+                    <div class="text-center mb-16">
+                        <h2 class="text-4xl font-bold mb-4 fade-in-up">Featured Notes</h2>
+                        <p class="text-gray-600 max-w-2xl mx-auto fade-in-up" style="transition-delay: 100ms;">
+                            Get your hands on the most in-demand notes right now.
+                        </p>
+                    </div>
+                    <div id="notes-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <!-- Notes will be dynamically injected here by Firebase -->
+                    </div>
+                    <div id="notes-loader" class="flex justify-center items-center h-40">
+                         <div class="loader"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Testimonials Section -->
+            <section id="testimonials" class="py-20 bg-white">
+                <div class="container mx-auto px-6">
+                    <div class="text-center mb-16">
+                        <h2 class="text-4xl font-bold mb-4 fade-in-up">What Our Users Say</h2>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="glass-card p-8 rounded-2xl shadow-lg fade-in-up" style="transition-delay: 100ms;">
+                            <p class="text-gray-600 mb-6 italic">"The DSA notes were a lifesaver. The complex topics were broken down so simply. The AI summary feature is pure genius!"</p>
+                            <div class="flex items-center">
+                                <img src="https://placehold.co/50x50/E2E8F0/4A5568?text=SA" alt="User" class="w-12 h-12 rounded-full mr-4">
+                                <div>
+                                    <h4 class="font-bold">Sameer A.</h4>
+                                    <p class="text-sm text-gray-500">3rd Year, CSE</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glass-card p-8 rounded-2xl shadow-lg fade-in-up" style="transition-delay: 200ms;">
+                            <p class="text-gray-600 mb-6 italic">"I finally understood Thermal Engineering. The notes are crisp, to the point, and the practice MCQs were exactly what I needed for my exams."</p>
+                            <div class="flex items-center">
+                                <img src="https://placehold.co/50x50/E2E8F0/4A5568?text=RP" alt="User" class="w-12 h-12 rounded-full mr-4">
+                                <div>
+                                    <h4 class="font-bold">Riya P.</h4>
+                                    <p class="text-sm text-gray-500">2nd Year, Mechanical</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- FAQ Section -->
+            <section id="faq" class="py-20">
+                <div class="container mx-auto px-6 max-w-3xl">
+                    <div class="text-center mb-16">
+                        <h2 class="text-4xl font-bold mb-4 fade-in-up">Frequently Asked Questions</h2>
+                    </div>
+                    <div class="space-y-6">
+                        <!-- FAQ Item 1 -->
+                        <div class="glass-card rounded-xl p-6 shadow-md fade-in-up" style="transition-delay: 100ms;">
+                            <details class="group">
+                                <summary class="flex justify-between items-center cursor-pointer list-none">
+                                    <h3 class="text-lg font-semibold">How do I receive the notes after payment?</h3>
+                                    <span class="text-indigo-600 group-open:rotate-180 transition-transform">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </span>
+                                </summary>
+                                <p class="text-gray-600 mt-4">Once your payment is successful, the notes will be instantly sent to the email address you provided during checkout. You can download them from there.</p>
+                            </details>
+                        </div>
+                        <!-- FAQ Item 2 -->
+                        <div class="glass-card rounded-xl p-6 shadow-md fade-in-up" style="transition-delay: 200ms;">
+                            <details class="group">
+                                <summary class="flex justify-between items-center cursor-pointer list-none">
+                                    <h3 class="text-lg font-semibold">Are the AI features free to use?</h3>
+                                    <span class="text-indigo-600 group-open:rotate-180 transition-transform">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </span>
+                                </summary>
+                                <p class="text-gray-600 mt-4">Yes! All AI-powered features like summaries, explanations, and quiz generation are completely free to use for all visitors to help you study smarter.</p>
+                            </details>
+                        </div>
+                        <!-- FAQ Item 3 -->
+                        <div class="glass-card rounded-xl p-6 shadow-md fade-in-up" style="transition-delay: 300ms;">
+                            <details class="group">
+                                <summary class="flex justify-between items-center cursor-pointer list-none">
+                                    <h3 class="text-lg font-semibold">What is your refund policy?</h3>
+                                    <span class="text-indigo-600 group-open:rotate-180 transition-transform">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </span>
+                                </summary>
+                                <p class="text-gray-600 mt-4">Due to the digital nature of our products, all sales are final. However, if you encounter any issues with your download or the file, please contact our support team, and we'll be happy to assist you.</p>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MCQ Test Section -->
+            <section id="mcq-test" class="py-20 bg-white">
+                <div class="container mx-auto px-6">
+                    <div class="text-center mb-12 fade-in-up">
+                        <h2 class="text-4xl font-bold mb-2 mcq-font">Test Your Knowledge</h2>
+                        <p class="text-gray-600 mcq-font">Select a subject to start the quiz!</p>
+                    </div>
+                    
+                    <!-- Subject Tabs -->
+                    <div id="subject-tabs" class="flex flex-wrap justify-center gap-3 md:gap-5 mb-10 fade-in-up" style="transition-delay: 200ms;">
+                        <button data-subject="maths-cse" class="subject-tab mcq-font font-semibold px-6 py-3 rounded-full bg-white shadow-md">Maths (CSE)</button>
+                        <button data-subject="advanced-excel" class="subject-tab mcq-font font-semibold px-6 py-3 rounded-full bg-white shadow-md">Advanced Excel</button>
+                        <button data-subject="discrete-maths" class="subject-tab mcq-font font-semibold px-6 py-3 rounded-full bg-white shadow-md">Discrete Maths</button>
+                        <button data-subject="data-structure" class="subject-tab mcq-font font-semibold px-6 py-3 rounded-full bg-white shadow-md">Data Structures</button>
+                        <button data-subject="thermal-eng" class="subject-tab mcq-font font-semibold px-6 py-3 rounded-full bg-white shadow-md">Thermal Engineering</button>
+                    </div>
+
+                    <!-- Quiz Box -->
+                    <div id="quiz-box" class="max-w-3xl mx-auto p-8 rounded-2xl shadow-2xl hidden mcq-font">
+                        <div id="quiz-content">
+                            <!-- JS will inject question and options here -->
+                        </div>
+                        <div class="flex justify-between items-center mt-6">
+                            <p id="question-counter" class="text-sm text-gray-500"></p>
+                            <div class="flex items-center gap-4">
+                                <button id="ai-generate-quiz-btn" class="bg-blue-600 text-white px-5 py-2 rounded-full hover:bg-blue-700 transition-transform transform hover:scale-105 shadow-md flex items-center gap-2">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+                                    <span id="ai-generate-btn-text">Generate New Quiz with AI</span>
+                                    <div id="ai-generate-loader" class="loader w-5 h-5 border-t-white border-2 hidden"></div>
+                                </button>
+                                <button id="next-btn" class="bg-indigo-600 text-white px-8 py-2 rounded-full hover:bg-indigo-700 transition-transform transform hover:scale-105 shadow-md hidden">Next</button>
+                            </div>
+                        </div>
+                        <div id="ai-explanation-box" class="mt-6 hidden"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="relative z-10 bg-gray-800 text-gray-300 py-12">
+            <div class="container mx-auto px-6 text-center">
+                <div class="flex justify-center space-x-6 mb-6">
+                    <a href="#" class="hover:text-white">Facebook</a>
+                    <a href="#" class="hover:text-white">Twitter</a>
+                    <a href="#" class="hover:text-white">LinkedIn</a>
+                </div>
+                <div class="text-sm">
+                    <p>&copy; 2025 NoteSphere. All Rights Reserved.</p>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Success Modal -->
+        <div id="success-modal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center hidden z-50 p-4">
+            <div class="bg-white rounded-2xl p-8 text-center shadow-2xl w-full max-w-sm">
+                <div class="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-6">
+                    <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                </div>
+                <h2 class="text-2xl font-bold mb-3">Payment Successful!</h2>
+                <p class="text-gray-600 mb-6">Thank you for your purchase. Your notes are on the way to your inbox!</p>
+                <button id="close-modal" class="bg-indigo-600 text-white px-6 py-2 rounded-full hover:bg-indigo-7D00 transition">Awesome!</button>
+            </div>
+        </div>
+
+        <!-- MCQ Result Modal -->
+        <div id="result-modal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center hidden z-50 mcq-font p-4">
+            <div id="result-modal-content" class="bg-white rounded-2xl p-8 text-center shadow-2xl w-full max-w-md mx-4">
+                <h2 class="text-3xl font-bold mb-4 gradient-text">Quiz Completed!</h2>
+                <div class="relative w-48 h-48 mx-auto mb-4">
+                    <svg class="w-full h-full" viewBox="0 0 100 100">
+                        <circle class="text-gray-200" stroke-width="10" stroke="currentColor" fill="transparent" r="45" cx="50" cy="50" />
+                        <circle id="score-circle" class="text-indigo-500 score-circle" stroke-width="10" stroke-linecap="round" stroke="currentColor" fill="transparent" r="45" cx="50" cy="50" style="transform: rotate(-90deg); transform-origin: 50% 50%;" />
+                    </svg>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                         <span id="score-text" class="text-4xl font-bold"></span>
+                    </div>
+                </div>
+                <p id="score-message" class="text-lg text-gray-700 mb-6"></p>
+                <button id="restart-quiz-btn" class="bg-indigo-600 text-white px-8 py-3 rounded-full hover:bg-indigo-700 transition-transform transform hover:scale-105 shadow-lg">Try Another Subject</button>
+            </div>
+        </div>
+    </div>
+    
+    <script type="module">
+        // Firebase Imports
+        import { initializeApp, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, getDocs, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        // Import functions
+        import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-functions.js";
+
+        // --- Firebase Configuration ---
+        // =======================================================================
+        // >>> PASTE YOUR FIREBASE WEB APP CONFIG OBJECT HERE <<<
+        // Yeh aapko Firebase Console -> Project Settings -> General -> Your Apps -> Web App -> Config se milega
+        // Isko neeche waale POORE object se replace karein
+        // =======================================================================
+        const firebaseConfig = {
+          apiKey: "AIz...", // <-- Replace with your actual apiKey
+          authDomain: "YOUR-PROJECT-ID.firebaseapp.com", // <-- Replace with your actual authDomain
+          projectId: "YOUR-PROJECT-ID", // <-- Replace with your actual projectId
+          storageBucket: "YOUR-PROJECT-ID.appspot.com", // <-- Replace with your actual storageBucket
+          messagingSenderId: "...", // <-- Replace with your actual messagingSenderId
+          appId: "..." // <-- Replace with your actual appId
+          // measurementId: "..." // Optional: Agar hai toh add karein
+        };
+        // =======================================================================
+        // Upar waale object mein aapki REAL Firebase project details honi chahiye.
+        // =======================================================================
+
+
+        let app, db, auth, functions;
+        let callGemini; // Yeh aapke Cloud Function ko call karega
+
+        try {
+            // Check agar placeholder values hain (ek simple check API key par)
+            if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("AIza...")) {
+                 console.warn("Firebase config might be using placeholder values. Please ensure it's updated with your actual project config.");
+                 // Aap yahan error throw kar sakte hain ya user ko alert dikha sakte hain agar production mein hai
+                 // throw new Error("Firebase config is using placeholder values...");
+            }
+            app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            auth = getAuth(app);
+            functions = getFunctions(app); // Cloud Functions ko initialize karein
+            
+            // "callGemini" naam ke function ko call karne ke liye setup
+            // Aapko yeh function Firebase mein banana hoga
+            callGemini = httpsCallable(functions, 'callGemini');
+
+            setLogLevel('debug'); // Use 'debug' for more logs if needed
+        } catch (e) {
+            console.error("Firebase initialization failed:", e);
+            // Initialization fail hone par user ko message dikhayein
+            document.body.innerHTML = `<div style='padding: 20px; text-align: center; font-family: sans-serif; color: red;'>
+                <h1>Initialization Error</h1>
+                <p>Could not connect to backend services. Please ensure your Firebase configuration is correct in the index.html file.</p>
+                <p>Error details: ${e.message}</p>
+                </div>`;
+        }
+
+        // --- Initial Data Seed ---
+        // (Baaki ka code waisa hi hai)
+        const initialNotes = [
+            { id: "m1", title: "Basic Mathematics (M1)", description: "Complete notes for M1. Covers algebra, trigonometry, and basic calculus. Perfect for 1st-year students.", price: 99 },
+            { id: "m2", title: "Advanced Mathematics (M2)", description: "In-depth notes on M2. Includes differential equations, Laplace transforms, and vector calculus.", price: 129 },
+            { id: "c-prog", title: "Programming with C", description: "From basics to advanced topics. Covers pointers, file handling, and data structures in C.", price: 119 },
+            { id: "dsa", title: "Data Structures (DSA)", description: "Ace your interviews. Complete guide to all major data structures and algorithms.", price: 149 },
+            { id: "python", title: "Python Programming", description: "Master Python with these comprehensive notes. Includes OOP, libraries, and practical examples.", price: 119 },
+            { id: "os", title: "Operating Systems (OS)", description: "Detailed notes on OS concepts: processes, threads, memory management, and file systems.", price: 129 }
+        ];
+        
+        // --- Authentication ---
+        async function setupFirebase() {
+            // Agar initialization fail ho gaya toh aage na badhein
+            if (!auth || !db) {
+                console.error("Firebase services not initialized. Stopping setup.");
+                return;
+            }
+            try {
+                // Hosting environment mein, hum hamesha anonymously sign-in karenge
+                await signInAnonymously(auth);
+                console.log("Signed in anonymously.");
+                
+                const userId = auth.currentUser?.uid || 'anonymous';
+                console.log("User ID:", userId);
+                
+                // Config se appId lein
+                const appId = firebaseConfig.appId || 'default-app-id'; // Fallback added
+
+                // Data seed (agar zaroori ho) aur fetch karein
+                await seedData(appId); // Pass appId for potentially unique paths if needed later
+                await fetchNotes(appId); // Pass appId for potentially unique paths if needed later
+
+            } catch (error) {
+                console.error("Firebase auth error:", error);
+                 // Auth error ke case mein user ko batayein
+                alert(`Authentication failed: ${error.message}. Please check your Firebase settings.`);
+                displayNotes(initialNotes); // Fallback to local data
+            }
+        }
+
+        // --- Data Seeding (Using simpler root-level collection for wider access) ---
+        async function seedData(appId) { // appId parameter abhi use nahi ho raha, future ke liye rakha hai
+            if (!db) return;
+            // Simple path istemal karein jo test mode mein chalega
+            const seedFlagDocRef = doc(db, "notes_seed_flag", "v1"); 
+            const notesCollectionRef = collection(db, "notes"); 
+            try {
+                const docSnap = await getDoc(seedFlagDocRef);
+                if (!docSnap.exists()) {
+                    console.log("Seeding initial notes data...");
+                    const batch = [];
+                    for (const note of initialNotes) {
+                        const noteRef = doc(notesCollectionRef, note.id);
+                        batch.push(setDoc(noteRef, note));
+                    }
+                    await Promise.all(batch);
+                    await setDoc(seedFlagDocRef, { seeded: true });
+                    console.log("Data seeded successfully.");
+                } else {
+                    console.log("Data already seeded.");
+                }
+            } catch (error) {
+                console.error("Error seeding data:", error);
+                 alert(`Error saving initial data: ${error.message}. Check Firestore rules.`);
+            }
+        }
+
+        // --- Fetch Notes from Firebase (Using simpler root-level collection) ---
+        async function fetchNotes(appId) { // appId parameter abhi use nahi ho raha
+            if (!db) {
+                displayNotes(initialNotes); 
+                return;
+            }
+            const notesGrid = document.getElementById('notes-grid');
+            const notesLoader = document.getElementById('notes-loader');
+            const notesCollectionRef = collection(db, "notes"); // Simple path
+            try {
+                const querySnapshot = await getDocs(notesCollectionRef);
+                const notes = [];
+                querySnapshot.forEach((doc) => {
+                    notes.push(doc.data());
+                });
+
+                if (notes.length === 0) {
+                    console.warn("No notes fetched from Firestore, maybe seeding didn't run or collection is empty. Using initial data.");
+                    displayNotes(initialNotes);
+                } else {
+                    displayNotes(notes);
+                }
+            } catch (error) {
+                console.error("Error fetching notes:", error);
+                alert(`Error loading notes: ${error.message}. Check Firestore rules and collection name ('notes').`);
+                displayNotes(initialNotes); 
+            } finally {
+                 if (notesLoader) notesLoader.style.display = 'none';
+                 if (notesGrid) notesGrid.style.display = 'grid'; // Ensure grid is visible
+            }
+        }
+        
+        // --- Display Notes (Function Waisa Hi Hai) ---
+        function displayNotes(notes) {
+            const notesGrid = document.getElementById('notes-grid');
+            if (!notesGrid) return;
+            notesGrid.innerHTML = ''; // Clear previous notes
+            notes.forEach((note, index) => {
+                const noteCard = document.createElement('div');
+                noteCard.className = `glass-card rounded-2xl p-6 shadow-lg flex flex-col fade-in-up`;
+                noteCard.style.transitionDelay = `${index * 100}ms`;
+                
+                noteCard.innerHTML = `
+                    <h3 class="text-2xl font-bold mb-3">${note.title || 'Untitled Note'}</h3>
+                    <p class="text-gray-600 mb-4 flex-grow">${note.description || 'No description available.'}</p>
+                    <div class="mb-4">
+                        <button data-desc="${note.description || ''}" class="ai-summary-btn text-sm text-indigo-600 font-semibold hover:text-indigo-800 transition flex items-center gap-1">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+                            <span class="summary-text">Quick Summary</span>
+                            <div class="loader w-4 h-4 border-t-indigo-600 border-2 hidden"></div>
+                        </button>
+                        <p class="summary-content text-sm text-gray-700 mt-2 italic hidden"></p>
+                    </div>
+                    <div class="flex justify-between items-center mt-auto">
+                        <span class="text-3xl font-bold gradient-text">₹${note.price || 0}</span>
+                        <button class="buy-now-btn bg-indigo-600 text-white px-6 py-2 rounded-full font-semibold hover:bg-indigo-700 transition-transform transform hover:scale-105 shadow-md" data-price="${(note.price || 0) * 100}" data-title="${note.title || 'Note'}">
+                            Buy Now
+                        </button>
+                    </div>
+                `;
+                notesGrid.appendChild(noteCard);
+            });
+            
+            document.querySelectorAll('.buy-now-btn').forEach(btn => {
+                btn.addEventListener('click', handlePayment);
+            });
+            document.querySelectorAll('.ai-summary-btn').forEach(btn => {
+                btn.addEventListener('click', handleAiSummary);
+            });
+            // Naye notes add hone ke baad animations ko re-apply karein
+             observeAnimations(); // Call observe function again here
+        }
+        
+        // --- MODIFIED Gemini API Call Function ---
+        // Yeh function ab aapke Firebase Cloud Function ko call karega
+        async function callGeminiApi(prompt, systemInstruction = "") {
+            // Function call karne se pehle check karein
+            if (typeof callGemini !== 'function') {
+                console.error("Cloud Function 'callGemini' is not initialized or callable.");
+                return "Error: AI function is not ready.";
+            }
+
+            try {
+                // Data ko Cloud Function mein bhej rahe hain
+                console.log("Calling Cloud Function 'callGemini' with prompt:", prompt);
+                const result = await callGemini({ 
+                    prompt: prompt, 
+                    systemInstruction: systemInstruction 
+                });
+                console.log("Cloud Function response:", result);
+                
+                // Cloud function se response (data.text) le rahe hain
+                // Response structure check karna zaroori hai
+                if (result && result.data && result.data.text) {
+                    return result.data.text;
+                } else if (result && result.data && result.data.error) {
+                     console.error("Cloud Function returned an error:", result.data.error);
+                     return `AI Error: ${result.data.error}`;
+                } else {
+                    console.error("Unexpected response structure from Cloud Function:", result);
+                    return "Sorry, I received an unexpected response from the AI service.";
+                }
+            } catch (error) {
+                console.error("Cloud Function 'callGemini' call failed:", error);
+                 // User ko zyada detail dena shayad aacha rahega
+                 return `Error calling AI service: ${error.message}. Please try again later.`;
+            }
+        }
+
+        // --- (AI Summary Handler Waisa Hi Hai) ---
+        async function handleAiSummary(e) {
+            const btn = e.currentTarget;
+            const summaryText = btn.querySelector('.summary-text');
+            const loader = btn.querySelector('.loader');
+            const summaryContent = btn.nextElementSibling; // Assume <p> is right after <button>
+            
+            // Check if summaryContent exists
+            if (!summaryContent) {
+                console.error("Could not find the summary content element next to the button.");
+                return;
+            }
+
+            if (summaryContent.classList.contains('hidden')) {
+                const description = btn.dataset.desc;
+                if (!description) {
+                    summaryContent.textContent = "No description available for summary.";
+                    summaryContent.classList.remove('hidden');
+                    return;
+                }
+                const prompt = `Generate a very concise, one-sentence summary for the following study note description: "${description}"`;
+                
+                summaryText.classList.add('hidden');
+                loader.classList.remove('hidden');
+                btn.disabled = true;
+
+                const summary = await callGeminiApi(prompt, "You are an expert academic summarizer. Provide only the one-sentence summary, nothing else.");
+                
+                summaryContent.textContent = summary;
+                summaryContent.classList.remove('hidden');
+                loader.classList.add('hidden');
+                summaryText.textContent = "Hide Summary";
+                summaryText.classList.remove('hidden');
+                btn.disabled = false;
+            } else {
+                summaryContent.classList.add('hidden');
+                summaryText.textContent = "Quick Summary";
+            }
+        }
+        
+        // --- (Razorpay Handler Waisa Hi Hai) ---
+        function handlePayment(e) {
+            const price = e.target.dataset.price;
+            const title = e.target.dataset.title;
+            const successModal = document.getElementById('success-modal');
+
+            // Check agar price valid number hai
+            if (isNaN(price) || price <= 0) {
+                 alert("Invalid price for this item.");
+                 return;
+            }
+
+            var options = {
+                "key": "rzp_live_RL2aT7DXaX0SrG", // Aapki live key
+                "amount": price,
+                "currency": "INR",
+                "name": "NoteSphere",
+                "description": `Payment for ${title}`,
+                "image": "https://placehold.co/100x100/4F46E5/FFFFFF?text=NS",
+                "handler": function (response){
+                    console.log("Payment successful:", response);
+                    if (successModal) successModal.classList.remove('hidden');
+                    // Yahaan aap backend ko payment success ke baare mein bata sakte hain (optional)
+                },
+                "prefill": {
+                    "name": "Student Name",
+                    "email": "student@example.com",
+                    "contact": "9999999999" // Example contact
+                },
+                "notes": {
+                    "product_id": title.replace(/\s+/g, '-').toLowerCase() // Creates a slug
+                },
+                "theme": {
+                    "color": "#4f46e5"
+                }
+            };
+            try {
+                var rzp1 = new Razorpay(options);
+                rzp1.on('payment.failed', function (response){
+                    console.error("Payment failed:", response.error);
+                    alert(`Payment failed: ${response.error.description} (Code: ${response.error.code})`);
+                });
+                rzp1.open();
+            } catch (err) {
+                 console.error("Razorpay error:", err);
+                 alert("Could not initiate payment. Please try again.");
+            }
+        }
+
+        // --- (Modal Close, Animations, Scroll Effects Waise Hi Hain) ---
+        const closeModalBtn = document.getElementById('close-modal');
+        const successModal = document.getElementById('success-modal');
+        function hideSuccessModal() { if(successModal) successModal.classList.add('hidden'); }
+        if(closeModalBtn) closeModalBtn.addEventListener('click', hideSuccessModal);
+        if(successModal) successModal.addEventListener('click', (e) => { if (e.target === successModal) { hideSuccessModal(); } });
+       
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    // observer.unobserve(entry.target); // Agar animation ek baar hi chahiye
+                } else {
+                     // Agar element view se bahar jaane par reset karna hai
+                     // entry.target.classList.remove('visible'); 
+                }
+            });
+        }, { threshold: 0.1 }); // Jab 10% dikhe tab trigger ho
+       
+        // Function to start observing elements
+        function observeAnimations() {
+             document.querySelectorAll('.fade-in-up, .fade-in').forEach(el => { observer.observe(el); });
+        }
+        
+        const header = document.getElementById('header');
+        if (header) {
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) { header.classList.add('shadow-md'); } else { header.classList.remove('shadow-md'); }
+            });
+        }
+        
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetElement = document.querySelector(this.getAttribute('href'));
+                if (targetElement) {
+                    targetElement.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                     console.warn(`Smooth scroll target not found: ${this.getAttribute('href')}`);
+                }
+            });
+        });
+
+        // --- (MCQ QUIZ LOGIC - Poora Waisa Hi Hai, Sabhi MCQs Ke Saath) ---
+        let mcqs = { /* ... Saare subjects ke MCQs ... */ 
+          'maths-cse': [ /* ... Maths ke 44 MCQs ... */ 
+                // Unit 1: Probability (17 Qs)
+                { question: "Two dice are rolled simultaneously. What is the probability that the sum is 2?", options: ["1/6", "1/36", "1/18", "None of these"], correct: 1 },
+                { question: "If A & B are mutually exclusive, P(A)=1/5, P(B)=1/3, what is P(A U B)?", options: ["8/15", "7/15", "1/15", "None of these"], correct: 0 },
+                { question: "For two equally likely, exhaustive and independent events A & B, P(A ∩ B) = ?", options: ["0", "1/4", "1/2", "None of these"], correct: 1 },
+                { question: "If P(A)=0.4, P(A U B)=0.7, P(B)=p, and A & B are independent, what is p?", options: ["3/4", "1/4", "1/2", "None of these"], correct: 2 },
+                { question: "If P(A)=0.3, P(A U B')=0.8, what is P(B)? (Assuming independence)", options: ["1/7", "2/7", "4/7", "None of these"], correct: 1 },
+                { question: "If P(A ∩ B)=0.24, P(A)=0.60, what is P(B|A)?", options: ["0.40", "0.16", "0.36", "None of these"], correct: 0 },
+                { question: "P(A U B) = 0.7 and P(A ∩ B) = 0.2. What is P(A) + P(B)?", options: ["0.8", "1.4", "0.9", "None of these"], correct: 2 }, // P(A)+P(B) = P(AUB)+P(A∩B)=0.7+0.2=0.9
+                { question: "Probabilities of two students solving a problem are 1/2 and 1/3. What is the probability the problem is solved?", options: ["4/27", "3/4", "2/3", "None of these"], correct: 2 }, // 1 - P(neither solves) = 1 - (1/2)*(2/3) = 1 - 1/3 = 2/3
+                { question: "In a throw of two dice, what is the probability of the sum being a multiple of 4?", options: ["1/14", "1/4", "1/3", "None of these"], correct: 1 }, // Sums: 4(3 ways), 8(5 ways), 12(1 way) = 9 ways. 9/36 = 1/4
+                { question: "Two dice are thrown. What is the probability of obtaining a sum of 5?", options: ["1/18", "1/12", "1/9", "None of these"], correct: 2 }, // Ways: (1,4),(2,3),(3,2),(4,1) = 4 ways. 4/36 = 1/9
+                { question: "If P(A ∩ B)=1/2, P(A' ∩ B')=1/2, P(A)=P(B)=p, what is p?", options: ["1/4", "1/2", "1/3", "None of these"], correct: 1 }, // P(A' ∩ B')=P((AUB)')=1-P(AUB)=1/2 => P(AUB)=1/2. P(AUB)=P(A)+P(B)-P(A∩B) => 1/2 = p+p-1/2 => 1 = 2p => p=1/2
+                { question: "Probability that exactly one of two events A and B occurs is:", options: ["P(A)+P(B)-P(A∩B)", "P(A)+P(B)", "P(A∩B') + P(A'∩B)", "None of these"], correct: 2 },
+                { question: "Four cards are drawn. What is the probability that two are spades and two are hearts?", options: ["(¹³C₂ * ¹³C₂) / ⁵²C₄", "(¹³C₁ * ¹³C₂) / ⁵²C₄", "¹³C₄ / ⁵²C₄", "None of these"], correct: 0 },
+                { question: "Probability that a leap year has 53 Sundays or 53 Mondays is:", options: ["1/7", "2/7", "3/7", "None of these"], correct: 2 }, // P(53 Sun)=2/7, P(53 Mon)=2/7. Event is Sun or Mon on extra 2 days (Sat-Sun, Sun-Mon, Mon-Tue). P(Sun OR Mon)=P(Sun)+P(Mon)-P(Sun AND Mon)=2/7+2/7-1/7=3/7
+                { question: "Probability that a leap year has 53 Mondays is:", options: ["1/7", "2/7", "3/7", "None of these"], correct: 1 }, // Leap year 366 days=52 weeks+2 days. Pairs: (Su,M), (M,Tu), (Tu,W), (W,Th), (Th,F), (F,Sa), (Sa,Su). Monday appears in 2 pairs. 2/7
+                { question: "A uniform die is thrown. Probability that the number is greater than 4 is:", options: ["1/3", "2/3", "1/6", "None of these"], correct: 0 }, // Numbers > 4 are 5, 6. Prob = 2/6 = 1/3
+                { question: "Six dice are rolled. Probability that all show different faces is:", options: ["1/6⁶", "6/6⁶", "6!/6⁶", "None of these"], correct: 2 }, // Total=6^6. Favorable=6*5*4*3*2*1=6!. Prob=6!/6^6
+
+                // Unit 2: Statistics (12 Qs)
+                { question: "Which BEST requires *primary data*?", options: ["Studying literacy rates using Census 2011", "Analysing WHO's health reports", "Measuring a new teaching method in your class", "Referring to RBI's financial reports"], correct: 2 },
+                { question: "When is secondary data more reliable than primary data?", options: ["When researcher wants first-hand info", "When large-scale, official surveys are done by government", "When experiments are needed", "For a small classroom study"], correct: 1 },
+                { question: "In stratified random sampling, what is MOST important for strata?", options: ["Similarity within each stratum", "Equal size of strata", "Random assignment", "Larger sample size"], correct: 0 },
+                { question: "A researcher selects 3 villages and surveys ALL households in them. The method is:", options: ["Probability sampling", "Cluster sampling", "Systematic sampling", "Quota sampling"], correct: 1 },
+                { question: "Range is 85, number of classes is 10. Approximate class width is:", options: ["8.5", "9", "10", "8"], correct: 1 }, // Width = Range / Num Classes = 85/10 = 8.5. Usually rounded up, so 9.
+                { question: "If CF before median=25, N=60, f=15, width=10, L=30 (lower limit), what is median?", options: ["30", "33.33", "40", "45"], correct: 1 }, // Median = 30 + [((60/2) - 25) / 15] * 10 = 30 + (5/15)*10 = 33.33
+                { question: "Modal class 20-30, f=25, f_before=18, f_after=20, width=10. What is the mode?", options: ["25.0", "26.7", "25.8", "30.5"], correct: 2 }, // Mode = 20 + [(25-18) / (2*25 - 18 - 20)] * 10 = 20 + (7 / 12) * 10 = 25.83
+                { question: "Mean=60, Median=55, SD=10. Karl Pearson's coefficient of skewness?", options: ["1.5", "0.3", "-0.5", "-0.3"], correct: 0 }, // Sk = 3 * (Mean - Median) / SD = 3 * (5) / 10 = 1.5
+                { question: "Which statement about skewness is correct?", options: ["Positive skew: most values > mean", "Negative skew: tail is longer on the left", "Zero skew: mean < median < mode", "Positive skew: median > mean"], correct: 1 },
+                { question: "A distribution with Kurtosis β₂ = 2.5 is classified as:", options: ["Leptokurtic (β₂>3)", "Platykurtic (β₂<3)", "Mesokurtic (β₂=3)", "Symmetric"], correct: 1 },
+                { question: "Which feature distinguishes a box plot from a histogram?", options: ["Box plot shows frequency", "Histogram displays quartiles", "Box plot uses five-number summary", "Histogram uses quartiles for intervals"], correct: 2 },
+                { question: "Stem-plot clustered 30s-40s, few values in 90s indicates:", options: ["Symmetric", "Negative skewness", "Positive skewness", "Platykurtic"], correct: 2 }, // Tail extends to the right (higher values)
+
+                // Unit 3: Random Variables (15 Qs)
+                { question: "If E[XY] = E[X]E[Y], then X & Y are:", options: ["Dependent", "Independent", "Not clear", "None of these"], correct: 1 }, // This is the definition of independence for expected values.
+                { question: "If C is constant, then E[CX] will be:", options: ["CE[X]", "C²E[X]", "(1/C)E[X]", "None of these"], correct: 0 }, // Property of Expectation E[aX+b]=aE[X]+b
+                { question: "V[CX] = ?", options: ["CV[X]", "C²V[X]", "(1/C)V[X]", "None of these"], correct: 1 }, // Property of Variance V[aX+b]=a²V[X]
+                { question: "The discrete random variable is defined:", options: ["In an Interval", "At specific points", "In a circle", "None of these"], correct: 1 }, // Takes specific, separate values
+                { question: "A continuous random variable is defined:", options: ["Over an interval", "At a point", "On a straight line", "None of these"], correct: 0 }, // Can take any value within a range
+                { question: "A discrete random variable represents:", options: ["Counted data", "Measured data", "Nothing can be said", "None of these"], correct: 0 }, // e.g., number of heads
+                { question: "A continuous random variable represents:", options: ["Counted data", "Measured data", "Nothing can be said", "None of these"], correct: 1 }, // e.g., height, weight
+                { question: "Probability mass function (PMF) is for:", options: ["Continuous random variable", "Discrete random variable", "Both", "None of these"], correct: 1 },
+                { question: "Probability density function (PDF) is for:", options: ["Continuous random variable", "Discrete random variable", "Both", "None of these"], correct: 0 },
+                { question: "Mean of binomial distribution (n, p) is:", options: ["pq", "np", "√(np)", "None of these"], correct: 1 },
+                { question: "If mean of Poisson distribution is 'm', its SD is:", options: ["m", "m²", "√m", "None of these"], correct: 2 }, // Mean=m, Variance=m, SD=sqrt(m)
+                { question: "The SD of binomial distribution is:", options: ["npq", "√(npq)", "√(np)", "None of these"], correct: 1 }, // Variance = npq
+                { question: "The mean, median & mode of Normal distribution are:", options: ["Equal", "Unequal", "Zero", "None of these"], correct: 0 }, // Due to symmetry
+                { question: "The mean and variance of Poisson distribution are:", options: ["Equal", "Unequal", "Zero", "None of these"], correct: 0 }, // Both equal to parameter 'm'
+                { question: "The variance of Poisson distribution with parameter 'm=2' is:", options: ["0", "3", "2", "-2"], correct: 2 } // Variance = m = 2
+            ], 
+          'advanced-excel': [ /* ... Excel ke 88 MCQs ... */ 
+                // Unit 1 (31 Qs)
+                { question: "Correct way to start MS Excel 2013?", options: ["Start > All Programs > Microsoft Office > Excel 2013", "Start > Settings > Excel 2013", "Right-click on Desktop > Excel 2013", "Control Panel > Excel 2013"], correct: 0 },
+                { question: "What is a worksheet in MS Excel 2013?", options: ["A PowerPoint page", "A Word document", "A grid of rows and columns for data", "A toolbar"], correct: 2 },
+                { question: "By default, how many worksheets are in a new Excel 2013 workbook?", options: ["1", "2", "3", "5"], correct: 0 },
+                { question: "What is the extension of an Excel 2013 file?", options: [".docx", ".xlsx", ".pptx", ".xls"], correct: 1 },
+                { question: "Which of the following represents a cell in Excel 2013?", options: ["A1", "Column", "Row", "Sheet1"], correct: 0 },
+                { question: "What is the intersection of a row and a column called?", options: ["Box", "Cell", "Table", "Matrix"], correct: 1 },
+                { question: "Which key moves to the next cell to the right?", options: ["Enter", "Shift", "Tab", "Esc"], correct: 2 },
+                { question: "Key combination to create a new workbook?", options: ["Ctrl+N", "Ctrl+O", "Ctrl+W", "Ctrl+S"], correct: 0 },
+                { question: "Which key moves cursor to the beginning of the worksheet (A1)?", options: ["Ctrl + End", "Home", "Ctrl + Home", "Alt + Home"], correct: 2 },
+                { question: "Which tab contains the option to insert charts?", options: ["File", "Insert", "Home", "Data"], correct: 1 },
+                { question: "Shortcut to select the entire worksheet?", options: ["Ctrl+A", "Ctrl+C", "Ctrl+W", "Shift+A"], correct: 0 },
+                { question: "How to select a range from A1 to D5?", options: ["Click A1, press Ctrl+D5", "Click A1, hold Shift, and click D5", "Click A1, press Alt, and click D5", "Click A1 and D5 randomly"], correct: 1 },
+                { question: "What happens when you click and drag the mouse across cells?", options: ["You copy data", "You delete cells", "You select a range of cells", "You open a new workbook"], correct: 2 },
+                { question: "Which key allows selecting non-adjacent cells?", options: ["Shift key", "Ctrl key", "Alt key", "Tab key"], correct: 1 },
+                { question: "Which tool highlights the selected cell with a border?", options: ["Formula Bar", "Name Box", "Active Cell", "Task Pane"], correct: 2 },
+                { question: "Which tab is used for most formatting tasks?", options: ["File", "Data", "Home", "View"], correct: 2 },
+                { question: "Which option changes font style?", options: ["Page Layout tab", "View tab", "Font group in Home tab", "Data tab"], correct: 2 },
+                { question: "How to format numbers as currency?", options: ["Home > Number group > Currency", "Insert > Symbol > Currency", "View > Format > Currency", "File > Options > Currency"], correct: 0 },
+                { question: "Shortcut key to make text bold?", options: ["Ctrl + I", "Ctrl + B", "Ctrl + U", "Ctrl + F"], correct: 1 },
+                { question: "To change the background color of a cell, use:", options: ["Fill Color option in Home tab", "Text Color option", "Page Layout tab", "View tab"], correct: 0 },
+                { question: "Which dialog box sets borders, font, alignment, and number formatting?", options: ["Format Painter", "Cell Style", "Format Cells", "Insert Function"], correct: 2 },
+                { question: "Purpose of Conditional Formatting?", options: ["To sort data", "To apply formulas", "To automatically format cells based on conditions", "To insert functions"], correct: 2 },
+                { question: "Where is the Conditional Formatting option?", options: ["Insert tab", "View tab", "Data tab", "Home tab"], correct: 3 },
+                { question: "Which group contains Conditional Formatting on the Home tab?", options: ["Editing group", "Styles group", "Clipboard group", "Alignment group"], correct: 1 },
+                { question: "Which is NOT a type of Conditional Formatting rule?", options: ["Data Bars", "Color Scales", "Icon Sets", "Mail Merge"], correct: 3 },
+                { question: "To highlight all values greater than 100, which option?", options: ["Text that Contains", "Greater Than", "Duplicate Values", "Top 10 Items"], correct: 1 },
+                { question: "Which option highlights the top 10 values?", options: ["Icon Set", "Top/Bottom Rules", "Data Bars", "Text Contains"], correct: 1 },
+                { question: "What does 'Clear Rules' in Conditional Formatting do?", options: ["Removes all data", "Removes formulas", "Removes all conditional formatting", "Clears cell contents"], correct: 2 },
+                { question: "Can Conditional Formatting apply to an entire row based on one cell's value?", options: ["No", "Yes, using a formula rule", "Only if numeric", "Only in Excel 2010"], correct: 1 },
+                { question: "Conditional Formatting updates automatically when cell values change.", options: ["True", "False"], correct: 0 },
+                { question: "You can use formulas in Conditional Formatting rules.", options: ["True", "False"], correct: 0 },
+
+                // Unit 2
+                { question: "What does the IF function do?", options: ["Repeats a value", "Applies filters", "Tests a condition and returns one value if TRUE, another if FALSE", "Finds max value"], correct: 2 },
+                { question: "Result of =AND(TRUE, FALSE)?", options: ["TRUE", "FALSE", "Error", "0"], correct: 1 },
+                { question: "What will =OR(TRUE, FALSE) return?", options: ["TRUE", "FALSE", "0", "#VALUE!"], correct: 0 },
+                { question: "Which function reverses the result of a logical expression?", options: ["IF", "AND", "OR", "NOT"], correct: 3 },
+                { question: "Output of =NOT(TRUE)?", options: ["TRUE", "FALSE", "1", "#ERROR"], correct: 1 },
+                { question: "Correct syntax of the IF function?", options: ["IF(condition; valuel; value2)", "IF(condition, value_if_true, value_if_false)", "IF(value_if_true, condition, value_if_false)", "IF(value_if_false, condition, value_if_true)"], correct: 1 },
+                { question: "Which function returns a constant logical value?", options: ["SUM", "TRUE", "IF", "VLOOKUP"], correct: 1 },
+                { question: "What will =IF(5>3, 'Yes', 'No') return?", options: ["5", "3", "Yes", "No"], correct: 2 },
+                { question: "What will =AND(2<5, 3=3) return?", options: ["TRUE", "FALSE", "5", "Error"], correct: 0 },
+                { question: "The function =OR(4=5, 6=6) evaluates to:", options: ["TRUE", "FALSE", "1", "#N/A"], correct: 0 },
+                { question: "Return value of =IF(OR(FALSE, FALSE), 'Pass', 'Fail')?", options: ["Pass", "Fail", "Error", "TRUE"], correct: 1 },
+                { question: "What does =IF(NOT(3>5), 'Correct', 'Wrong') return?", options: ["Correct", "Wrong", "FALSE", "TRUE"], correct: 0 },
+                { question: "Which function to check if ALL conditions are TRUE?", options: ["OR", "NOT", "AND", "TRUE"], correct: 2 },
+                { question: "The function =TRUE() returns:", options: ["1", "0", "TRUE", "FALSE"], correct: 2 },
+                { question: "Which function can be nested inside IF to test multiple conditions?", options: ["AND", "OR", "NOT", "All of the above"], correct: 3 },
+                { question: "What does the MID function do?", options: ["Converts to uppercase", "Extracts a substring", "Merges two strings", "Replaces text"], correct: 1 },
+                { question: "Which function finds position (case-sensitive)?", options: ["SEARCH", "FIND", "MID", "SUBSTITUTE"], correct: 1 },
+                { question: "Difference between SEARCH and FIND?", options: ["SEARCH is case-sensitive; FIND is not", "FIND is case-sensitive; SEARCH is not", "Both are case-sensitive", "No difference"], correct: 1 },
+                { question: "What does =MID('ExcelFunction', 6, 8) return?", options: ["Excel", "Function", "Functio", "F"], correct: 2 },
+                { question: "Which function replaces specific text with new text?", options: ["SUBSTITUTE", "MID", "LEFT", "FIND"], correct: 0 },
+                { question: "What does =EXACT('Excel', 'excel') return?", options: ["TRUE", "FALSE", "excel", "Error"], correct: 1 },
+                { question: "Which function replaces characters based on position?", options: ["SUBSTITUTE", "REPLACE", "FIND", "MID"], correct: 1 },
+                { question: "Output of =SUBSTITUTE('apple pie', 'pie', 'juice')?", options: ["apple", "apple juice", "juice pie", "pie apple"], correct: 1 },
+                { question: "Result of =FIND('e', 'Excel', 3)?", options: ["1", "2", "4", "5"], correct: 2 },
+                { question: "Which function compares two strings (case-sensitive)?", options: ["MATCH", "EXACT", "COMPARE", "FIND"], correct: 1 },
+                { question: "What does =REPLACE('12345', 2, 3, 'abc') return?", options: ["1abc45", "1abc5", "abc45", "12abc5"], correct: 1 },
+                { question: "Function to find position (case-insensitive)?", options: ["FIND", "MID", "SEARCH", "EXACT"], correct: 2 },
+                { question: "What does SUBSTITUTE NOT do?", options: ["Replace based on text", "Replace based on position", "Replace all occurrences", "Replace specific instance"], correct: 1 },
+                { question: "What will =SEARCH('x', 'Excel') return?", options: ["1", "2", "2", "Error"], correct: 1 }, 
+                { question: "What does FIND return if substring is not found?", options: ["0", "FALSE", "#VALUE!", "#N/A"], correct: 2 },
+
+                // Unit 3
+                { question: "What does TODAY() return?", options: ["Current date and time", "Only the current time", "Only the current date", "Yesterday's date"], correct: 2 },
+                { question: "Which function returns current system date AND time?", options: ["DATE()", "TODAY()", "NOW()", "TIME()"], correct: 2 },
+                { question: "Result of =DATE(2025, 1, 15)?", options: ["Text string '2025-01-15'", "Serial number of that date", "Time only", "#VALUE!"], correct: 1 },
+                { question: "What does WEEKDAY function return?", options: ["Week number of the year", "Name of the weekday", "Numeric value (1-7) of the day", "Time only"], correct: 2 },
+                { question: "Default return type of =WEEKDAY(date)?", options: ["1 (Sunday) to 7 (Saturday)", "1 (Monday) to 7 (Sunday)", "Name of the weekday", "Date serial number"], correct: 0 },
+                { question: "Function for number of working days (excluding weekends)?", options: ["DAYS()", "NETWORKDAYS()", "WEEKDAY()", "EDATE()"], correct: 1 },
+                { question: "What does EDATE(start_date, months) return?", options: ["Same date next month", "Date before start_date", "Date 'months' before or after start_date", "Error"], correct: 2 },
+                { question: "Purpose of EOMONTH(start_date, months)?", options: ["End of current month", "First day of next month", "Last day of the month, 'months' away", "Extracts month name"], correct: 2 },
+                { question: "What does HOUR(NOW()) return?", options: ["Date only", "Minute value", "Current hour (0-23)", "#VALUE!"], correct: 2 },
+                { question: "The MINUTE function extracts what from a time value?", options: ["Day", "Hour", "Minute", "Second"], correct: 2 },
+                { question: "Formula for date 3 months from 01-Jan-2025?", options: ["=EOMONTH('1-Jan-2025', 3)", "=EDATE('1-Jan-2025', 3)", "=DATE(2025, 4, 1)", "Both B and C"], correct: 3 },
+                { question: "Function for number of days (including weekends)?", options: ["NETWORKDAYS()", "WEEKDAY()", "DAYS()", "WORKDAY()"], correct: 2 },
+                { question: "If time is 9:45:30 AM, what will =SECOND(NOW()) return?", options: ["30", "9", "45", "#VALUE!"], correct: 0 },
+                { question: "What will =TEXT(TODAY(), 'dddd') return if today is Sunday?", options: ["Sun", "Sunday", "1", "7"], correct: 1 },
+                { question: "Result of =NOW() - TODAY()?", options: ["Current time (as a fraction)", "Zero", "Current date", "Error"], correct: 0 },
+                { question: "What does COUNTIF do?", options: ["Counts all cells", "Counts cells that meet a condition", "Sums values based on condition", "Averages numbers"], correct: 1 },
+                { question: "Correct syntax for COUNTIF?", options: ["=COUNTIF(range; criteria)", "=COUNTIF(criteria, range)", "=COUNTIF(range, criteria)", "=COUNTIF(range criteria)"], correct: 2 },
+                { question: "Result of =COUNTIF(A1:A5, '>10') for {5, 12, 18, 7, 10}?", options: ["5", "2", "3", "1"], correct: 1 },
+                { question: "What does SUMIF do?", options: ["Adds all values", "Adds values that meet a condition", "Counts cells", "Averages cells"], correct: 1 },
+                { question: "Correct syntax for SUMIF?", options: ["=SUMIF(range, criteria, [sum_range])", "=SUMIF(criteria, range, sum_range)", "=SUMIF(sum_range, range, criteria)", "=SUMIF(range; sum_range; criteria)"], correct: 0 },
+                { question: "What does =SUMIF(A1:A5, '>10', B1:B5) do?", options: ["Sums A1:A5 > 10", "Sums B1:B5 where A1:A5 > 10", "Counts cells in A1:A5", "Sums both ranges"], correct: 1 },
+                { question: "What does AVERAGEIF return?", options: ["Total number of values", "Average of values that meet a condition", "Median of values", "Average of all values"], correct: 1 },
+                { question: "Correct syntax for AVERAGEIF?", options: ["=AVERAGEIF(range, average_range, criteria)", "=AVERAGEIF(criteria, range)", "=AVERAGEIF(range, criteria, [average_range])", "=AVERAGEIF(range; criteria)"], correct: 2 },
+                { question: "Function to count how many times 'John' appears?", options: ["SUMIF", "AVERAGEIF", "COUNTIF", "VLOOKUP"], correct: 2 },
+                { question: "What will =SUMIF(A1:A5, '<100') do?", options: ["Count cells < 100", "Sum numbers in A1:A5 < 100", "Return smallest value", "Return average < 100"], correct: 1 },
+                { question: "Function to average B1:B10 where A1:A10 = 'Yes'?", options: ["=AVERAGEIF(A1:A10, 'Yes')", "=AVERAGEIF(A1:A10, 'Yes', B1:B10)", "=SUMIF(A1:A10, 'Yes', B1:B10)", "=COUNTIF(A1:A10, 'Yes')"], correct: 1 },
+                { question: "Function to sum sales (B1:B10) for product 'Apple' (A1:A10)?", options: ["=COUNTIF(A1:A10, 'Apple')", "=SUMIF(A1:A10, 'Apple', B1:B10)", "=AVERAGEIF(A1:A10, 'Apple', B1:B10)", "=SUM(A1:A10)"], correct: 1 }
+            ], 
+          'discrete-maths': [ /* ... Discrete Maths ke 75 MCQs ... */ 
+                { question: "Which of the following is a set?", options: ["{x | x is a vowel in English alphabet}", "{1, 2, ..., last natural number}", "{x | x is a beautiful flower}", "{Tall students in the class}"], correct: 0 },
+                { question: "If A={1,3,5} and B={2,4,6}, then A ∪ B is:", options: ["{1, 2, 3, 4, 5, 6}", "{1, 3, 5, 2, 4, 6}", "{1, 2, 3, 4, 5, 6 (order doesn't matter)", "Both a & b are correct"], correct: 2 },
+                { question: "The number of subsets of a set containing n elements is:", options: ["n²", "2n", "2ⁿ", "n!"], correct: 2 },
+                { question: "If A={1,2}, then P(A) (Power Set of A) contains:", options: ["{ ∅, 1, 2, {1,2} }", "{ ∅, {1}, {2}, {1,2} }", "{ 1, 2, {1,2} }", "{ ∅, {1,2} }"], correct: 1 },
+                { question: "The empty set is a subset of:", options: ["Only itself", "Every set", "No set", "Only universal set"], correct: 1 },
+                { question: "If A ⊆ B and B ⊆ A, then:", options: ["A is proper subset of B", "B is proper subset of A", "A = B", "A ∩ B = ∅"], correct: 2 },
+                { question: "If U={1,2,3,4,5}, A={1,3,5} then A' (complement) is:", options: ["{2,4}", "{1,3,5}", "{1,2,3,4,5}", "∅"], correct: 0 },
+                { question: "If A={1,2,3}, B={2,3,4}, C={3,4,5}, then (A ∩ B) ∩ C = ?", options: ["{3}", "{2,3}", "{3,4}", "{2,3,4,5}"], correct: 0 },
+                { question: "Which law is true? (a) A ∪ (A ∩ B) = A, (b) A ∩ (A ∪ B) = A", options: ["Only a", "Only b", "Both a and b", "None"], correct: 2 },
+                { question: "If A and B are disjoint sets, then A ∩ B is:", options: ["A", "B", "∅", "A ∪ B"], correct: 2 },
+                { question: "If A={x | x ∈ N, x ≤ 4}, then A is:", options: ["Infinite set", "Finite set", "Power set", "Universal set"], correct: 1 },
+                { question: "If n(A)=m, n(B)=n, then n(A × B) is:", options: ["m + n", "m × n", "mⁿ", "nᵐ"], correct: 1 },
+                { question: "If A={x | x is an odd number < 10}, then n(A) is:", options: ["4", "5", "6", "Infinite"], correct: 1 },
+                { question: "The cardinality of the empty set is:", options: ["1", "0", "∅", "Undefined"], correct: 1 },
+                { question: "The empty set is a subset of: (Repeat)", options: ["Only itself", "Every set", "No set", "Only universal set"], correct: 1 },
+                { question: "(a,b) = (b,a) if and only if:", options: ["a ≠ b", "a = b", "a < b", "a > b"], correct: 1 },
+                { question: "If A={1,2}, B={x,y}, then A × B has:", options: ["2 elements", "4 elements", "8 elements", "Cannot be determined"], correct: 1 },
+                { question: "Set of natural numbers N is:", options: ["Finite", "Infinite", "Finite but large", "None"], correct: 1 },
+                { question: "A set is said to be finite if:", options: ["Its elements can be counted", "Its elements cannot be counted", "It has no element", "It has infinite elements"], correct: 0 },
+                { question: "Which of the following is infinite?", options: ["{x | x is prime < 20}", "{x | x is even and x > 0}", "{1, 2, 3, 4, 5}", "{x | x is month of a year}"], correct: 1 },
+                { question: "Set of integers Z is:", options: ["Countably infinite", "Uncountably infinite", "Finite", "None of these"], correct: 0 },
+                { question: "Real numbers between 0 and 1 form:", options: ["Countably infinite set", "Uncountably infinite set", "Finite set", "Power set"], correct: 1 },
+                { question: "Which of the following sets is countable?", options: ["Rational numbers", "Real numbers", "Irrational numbers", "Interval (0,1)"], correct: 0 },
+                { question: "Which of the following is true?", options: ["A ⊆ P(A)", "P(A) ⊆ A", "A = P(A)", "A ∈ P(A)"], correct: 3 }, 
+                { question: "Power set of ∅ is:", options: ["∅", "{∅}", "{{∅}}", "None"], correct: 1 },
+                { question: "Which of the following is not a proposition?", options: ["'It is raining.'", "'x + 3 = 5'", "'I will go to the park.'", "'7 is a prime number.'"], correct: 1 },
+                { question: "Translate: 'If you study hard, then you will pass the exam, otherwise you will fail.'", options: ["p → q ∨ ¬q", "p → q ∧ ¬p → ¬q", "(p → q) ∧ (¬p → ¬q)", "(p → q) ∨ (¬p → ¬q)"], correct: 2 },
+                { question: "The truth value of (p → q) ↔ (¬q → ¬p) is:", options: ["Tautology", "Contradiction", "Contingent", "True only if p, q same"], correct: 0 },
+                { question: "The statement p ∨ (q ∧ r) is logically equivalent to:", options: ["(p ∨ q) ∧ (p ∨ r)", "(p ∧ q) ∨ (p ∧ r)", "p ∧ (q ∨ r)", "p ∨ q ∨ r"], correct: 0 },
+                { question: "Which of the following is a Tautology?", options: ["(p ∨ q) → q", "p ∨ (q → p)", "p ∨ (p → q)", "p → (p → q)"], correct: 2 },
+                { question: "Which of the following is always false (Contradiction)?", options: ["p ∧ ¬p", "p ∨ ¬p", "p ↔ p", "p → p"], correct: 0 },
+                { question: "Which is logically equivalent to ¬(p → q)?", options: ["p ∧ ¬q", "¬p ∨ q", "p ∨ q", "p ∨ ¬q"], correct: 0 },
+                { question: "The contrapositive of (p ∨ q) → r is:", options: ["¬r → (p ∨ q)", "¬r → ¬(p ∨ q)", "(p ∨ q) ∨ r", "(p ∨ q) → ¬r"], correct: 1 },
+                { question: "The proposition p → q is equivalent to:", options: ["p ∨ q", "¬p ∨ q", "¬p ∧ q", "¬p ∨ ¬q"], correct: 1 },
+                { question: "Which is a valid logical equivalence?", options: ["p→(q→r) ≡ (p→q)→r", "p→(q→r) ≡ (p∧q)→r", "p→(q→r) ≡ (q→r)→p", "None"], correct: 1 },
+                { question: "CNF of (p ∨ q) is:", options: ["p ∨ ¬q", "p ∧ ¬q", "p ∨ q", "Not in CNF"], correct: 2 }, 
+                { question: "The DNF of (p → q) is:", options: ["¬p ∨ q", "(p ∧ q) ∨ (¬p ∧ q) ∨ (¬p ∧ ¬q)", "p ∧ q", "Both a and b"], correct: 0 },
+                { question: "From p → q and q, we can infer (Fallacy):", options: ["p", "¬p", "q", "Nothing valid"], correct: 3 },
+                { question: "Which is not a valid rule of inference?", options: ["Modus Ponens", "Modus Tollens", "Hypothetical Syllogism", "Affirming the Consequent"], correct: 3 },
+                { question: "If p → q, q → r are true, then p → r follows by:", options: ["Disjunctive Syllogism", "Universal Instantiation", "Hypothetical Syllogism", "Resolution"], correct: 2 },
+                { question: "The negation of ∀x(P(x) → Q(x)) is:", options: ["∀x(P(x) ∧ ¬Q(x))", "∃x(P(x) ∧ ¬Q(x))", "∃x(P(x) → ¬Q(x))", "∀x(¬P(x) ∧ Q(x))"], correct: 1 },
+                { question: "The statement 'Everyone loves someone' is:", options: ["∀x∀yL(x,y)", "∀x∃yL(x,y)", "∃x∀yL(x,y)", "∃x∃yL(x,y)"], correct: 1 },
+                { question: "Which of the following is a tautology?", options: ["(p∨q)∧(¬p∨q) → q", "p ∨ ¬p", "(p→q)∨(q→p)", "All of the above"], correct: 3 },
+                { question: "The statement ∃x∀yP(x,y) is equivalent to:", options: ["Exactly one x...", "For every y, there exists x...", "Exists at least one x s.t. P(x,y) is true for every y", "P(x,y) is false for some x,y"], correct: 2 },
+                { question: "Which is logically equivalent to ¬∀xP(x)?", options: ["∃x¬P(x)", "¬∃xP(x)", "∀x¬P(x)", "∃xP(x)"], correct: 0 },
+                { question: "Translate: 'If you study hard...' (Repeat)", options: ["p → q ∨ ¬q", "p → q ∧ ¬p → ¬q", "(p → q) ∧ (¬p → ¬q)", "(p → q) ∨ (¬p → ¬q)"], correct: 2 },
+                { question: "Truth value of (p → q) ↔ (¬q → ¬p) (Repeat)", options: ["Tautology", "Contradiction", "Contingent", "True only if p, q same"], correct: 0 },
+                { question: "p ∨ (q ∧ r) is equivalent to: (Repeat)", options: ["(p ∨ q) ∧ (p ∨ r)", "(p ∧ q) ∨ (p ∧ r)", "p ∧ (q ∨ r)", "p ∨ q ∨ r"], correct: 0 },
+                { question: "Which is a valid logical equivalence? (Repeat)", options: ["p→(q→r) ≡ (p→q)→r", "p→(q→r) ≡ (p∧q)→r", "p→(q→r) ≡ (q→r)→p", "None"], correct: 1 },
+                { question: "Which is not a proposition? (Repeat)", options: ["'It is Monday today.'", "'x + y = 50'", "'I watch TV.'", "'2 is prime.'"], correct: 1 },
+                { question: "A relation R on a set A with |A|=n can have at most how many ordered pairs?", options: ["n!", "n²", "2ⁿ", "2^(n²)"], correct: 1 },
+                { question: "A relation R on set A is reflexive if:", options: ["(a,a) ∉ R ∀a∈A", "(a,a) ∈ R ∀a∈A", "(a,b)∈R ⇒ (b,a)∈R", "(a,b)∈R, (b,c)∈R ⇒ (a,c)∈R"], correct: 1 },
+                { question: "If a relation R is reflexive and symmetric, then:", options: ["It is necessarily transitive", "It may or may not be transitive", "It must be an equivalence relation", "It must be antisymmetric"], correct: 1 },
+                { question: "Which is not reflexive on A={1,2,3}?", options: ["R={(1,1),(2,2),(3,3)}", "R=A×A", "R={(1,1),(2,2)}", "R={(1,1),(2,2),(3,3),(1,2)}"], correct: 2 },
+                { question: "A relation R={(1,1),(1,2),(2,1),(2,2)} on A={1,2} is:", options: ["Reflexive only", "Reflexive and Symmetric only", "Reflexive, Symmetric, and Transitive", "Symmetric and Antisymmetric"], correct: 2 },
+                { question: "Which is antisymmetric but not symmetric on A={1,2}?", options: ["R={(1,1),(2,2)}", "R={(1,2)}", "R={(1,2),(2,1)}", "R=∅"], correct: 1 },
+                { question: "If a relation R is transitive, then Rⁿ (composition) is:", options: ["⊆ R", "Always empty", "Not necessarily transitive", "Symmetric"], correct: 0 },
+                { question: "Which is an equivalence relation on Z?", options: ["aRb ⇔ a ≥ b", "aRb ⇔ a = b", "aRb ⇔ a-b is even", "aRb ⇔ a < b"], correct: 2 },
+                { question: "A partial order relation must be:", options: ["Reflexive, Symmetric, Transitive", "Reflexive, Antisymmetric, Transitive", "Irreflexive, Symmetric, Transitive", "Reflexive, Symmetric only"], correct: 1 },
+                { question: "The 'divides' relation (a|b) on Z+ is:", options: ["Reflexive, Symmetric, Transitive", "Reflexive, Antisymmetric, Transitive", "Symmetric only", "Not transitive"], correct: 1 },
+                { question: "A relation R from set A to set B is defined as:", options: ["R ⊆ A ∪ B", "R ⊆ A × B", "R = A × B", "R = A ∩ B"], correct: 1 },
+                { question: "If A={1,2,3} and B={a,b}, how many possible relations from A to B?", options: ["6", "64", "32", "12"], correct: 1 },
+                { question: "Let A={1,2}. Which is not a relation on A?", options: ["{(1,1),(2,2)}", "{(1,2),(2,1)}", "{(1,3)}", "{(1,1),(1,2)}"], correct: 2 },
+                { question: "A relation from A to B is a function if:", options: ["Every element of A relates to exactly one element of B", "Every element of B relates to at least one element of A", "Relation is reflexive", "Relation is symmetric"], correct: 0 },
+                { question: "Which is true for every relation?", options: ["Reflexive", "Symmetric", "Transitive", "None of these"], correct: 3 },
+                { question: "If A has 4 elements, how many pairs in A × A?", options: ["8", "12", "16", "24"], correct: 2 },
+                { question: "A relation that is reflexive, antisymmetric, and transitive is:", options: ["Function", "Equivalence relation", "Partial order", "Universal relation"], correct: 2 },
+                { question: "If R is reflexive and symmetric, then R∘R (composition) is:", options: ["Reflexive only", "Symmetric only", "Reflexive and symmetric", "None"], correct: 2 },
+                { question: "Cartesian product A × ∅ is always:", options: ["A", "∅", "Undefined", "A × A"], correct: 1 },
+                { question: "Which is not necessarily true for every partial order?", options: ["Reflexive", "Antisymmetric", "Symmetric", "Transitive"], correct: 2 },
+                { question: "A binary relation is:", options: ["Relation among 2 sets", "Relation among 3 sets", "Relation on n sets", "None"], correct: 0 },
+                { question: "Which is not a correct representation of relations?", options: ["Set of ordered pairs", "Matrix", "Directed graph", "Polynomial equation"], correct: 3 },
+                { question: "If A has n elements, P(A) has:", options: ["n", "n²", "2ⁿ", "n!"], correct: 2 },
+                { question: "The number of binary relations from A to B is:", options: ["|A|×|B|", "2^(|A|+|B|)", "2^(|A|×|B|)", "None"], correct: 2 },
+                { question: "The digraph of relation {(1,2),(2,3)} has:", options: ["2 vertices, 1 edge", "3 vertices, 2 edges", "3 vertices, 3 edges", "None"], correct: 1 }
+            ], 
+          'data-structure': [ /* ... Data Structures ke 40 MCQs ... */ 
+                { question: "What is the correct way to declare a one-dimensional integer array of size 10 in C?", options: ["int arr[10];", "int arr;", "int arr(10);", "int arr = {10};"], correct: 0 },
+                { question: "Which of the following correctly passes an entire array to a function?", options: ["func(arr[]);", "func(&arr);", "func(arr);", "func(*arr);"], correct: 2 },
+                { question: "In a 2D array int a[3][4];, how many elements does it contain?", options: ["7", "12", "10", "8"], correct: 1 },
+                { question: "What is printed by: int x=5; int *p=&x; printf(\"%d\", *p);", options: ["Memory address of x", "5", "Garbage value", "Compilation error"], correct: 1 },
+                { question: "Which of the following correctly declares a pointer to an integer?", options: ["int p;", "int *p;", "int &p;", "pointer int p;"], correct: 1 },
+                { question: "If int *p, x=10; p=&x; what does ++*p do?", options: ["Increments pointer p", "Increments value of x", "Compilation error", "Moves pointer to next integer"], correct: 1 },
+                { question: "Which function dynamically allocates memory and initializes it to zero?", options: ["malloc()", "calloc()", "realloc()", "free()"], correct: 1 },
+                { question: "Which is the correct prototype to pass a 1-D array to a function?", options: ["void func(int arr[]);", "void func(int *arr);", "Both a and b", "Neither a nor b"], correct: 2 },
+                { question: "What does this code print? void fun(int *p){ *p = *p + 5; } int main(){ int x=10; fun(&x); printf(\"%d\", x); }", options: ["10", "15", "Compilation error", "Garbage value"], correct: 1 },
+                { question: "How do you access a structure member using a pointer variable?", options: ["ptr.member", "ptr->member", "*ptr.member", "ptr:*member"], correct: 1 },
+                { question: "What is the correct syntax for declaring a structure?", options: ["struct { int a; float b; };", "struct data { int a; float b; };", "struct data { int a; float b; } x;", "All of the above"], correct: 3 },
+                { question: "Which is true about self-referential structures?", options: ["A structure can contain a member of the same structure type directly.", "A structure can contain a pointer to the same structure type.", "A structure cannot refer to itself.", "None of these"], correct: 1 },
+                { question: "What happens if free() is not called after malloc() in C?", options: ["Memory is automatically released", "Memory leak occurs", "Program will not compile", "Data gets corrupted"], correct: 1 },
+                { question: "What will this output? struct Point {int x, y;}; int main(){ struct Point p1={10,20}; struct Point p2=p1; p2.x=30; printf(\"%d %d\", p1.x, p2.x); }", options: ["30 30", "10 30", "30 10", "10 10"], correct: 1 },
+                { question: "Which correctly represents an array of pointers to strings?", options: ["char arr[][] = {\"one\", \"two\", \"three\"};", "char *arr[] = {\"one\", \"two\", \"three\"};", "char arr*[] = {\"one\", \"two\", \"three\"};", "char arr[] = {\"one\", \"two\", \"three\"};"], correct: 1 },
+                { question: "Which is true about a singly linked list?", options: ["Each node contains only data", "Each node contains data and a pointer to the next node", "Each node contains data and pointers to both previous and next nodes", "It is a type of circular list only"], correct: 1 },
+                { question: "What is the time complexity to insert an element at the beginning of a singly linked list?", options: ["O(n)", "O(1)", "O(log n)", "O(n²)”"], correct: 1 },
+                { question: "To delete the last node of a singly linked list, what must be done?", options: ["Set head = NULL", "Traverse the list to find the second last node", "Free the head node", "Directly delete last node using tail pointer"], correct: 1 },
+                { question: "Which of the following traverses a linked list correctly? `while (temp != NULL) { ... temp = temp->next; }`", options: ["Correct traversal", "Infinite loop", "Skips last node", "Compilation error"], correct: 0 },
+                { question: "Searching an element in an unsorted singly linked list takes:", options: ["O(1)", "O(n)", "O(log n)", "O(n log n)"], correct: 1 },
+                { question: "Which is true for a doubly linked list node?", options: ["Has only next pointer", "Has only previous pointer", "Has both previous and next pointers", "Has no pointers"], correct: 2 },
+                { question: "Insertion at the beginning of a doubly linked list requires:", options: ["O(1) time", "O(n) time", "O(log n) time", "O(n²) time"], correct: 0 },
+                { question: "Which is the correct deletion process for the first node in a doubly linked list?", options: ["Move head to next node, update head->prev to NULL, free old head", "Move head to last node, free last node", "Free previous pointer only", "Not possible"], correct: 0 },
+                { question: "Traversal of a doubly linked list can be done:", options: ["Forward only", "Backward only", "Both forward and backward", "Neither"], correct: 2 },
+                { question: "Which is an advantage of a doubly linked list over a singly linked list?", options: ["Requires less memory", "Can be traversed in both directions", "Easier implementation", "Faster insertion at beginning"], correct: 1 },
+                { question: "In a circular linked list, the next pointer of the last node points to:", options: ["NULL", "First node", "Middle node", "Random node"], correct: 1 },
+                { question: "What is the best use case of a circular linked list?", options: ["Binary search", "CPU scheduling (Round Robin)", "Sorting large data", "Heap implementation"], correct: 1 },
+                { question: "To traverse a circular linked list, the condition should be: `do { ... } while (temp != head);`", options: ["Correct", "Infinite loop", "Skips first node", "Compilation error"], correct: 0 },
+                { question: "Time complexity of inserting a node at the end of a circular singly linked list (with tail pointer) is:", options: ["O(1)", "O(n)", "O(log n)", "O(n²)"], correct: 0 },
+                { question: "Which is true about circular doubly linked lists?", options: ["Last node's next points to head, head's prev points to last", "Last node's next pointer points to NULL", "They can only be traversed forward", "Searching takes O(1) time"], correct: 0 },
+                { question: "A stack works on which principle?", options: ["FIFO (First In First Out)", "LIFO (Last In First Out)", "FILO (First In Last Out)", "Both b and c"], correct: 3 },
+                { question: "Which operations are performed on a stack?", options: ["push and pop", "insert and delete", "enqueue and dequeue", "none"], correct: 0 },
+                { question: "What happens when you try to pop from an empty stack?", options: ["Overflow", "Underflow", "Garbage value", "Null pointer"], correct: 1 },
+                { question: "If stack (array size 5) has 3 elements, where is next element inserted?", options: ["At index 0", "At index 3", "At index 2", "At index 4"], correct: 1 },
+                { question: "Which is NOT an application of stack?", options: ["Undo in text editor", "Function call management", "Expression evaluation", "Round robin scheduling"], correct: 3 },
+                { question: "A queue works on which principle?", options: ["FIFO (First In First Out)", "LIFO (Last In First Out)", "FILO (First In Last Out)", "None"], correct: 0 },
+                { question: "The two primary operations on a queue are:", options: ["push and pop", "enqueue and dequeue", "insert and delete", "add and remove"], correct: 1 },
+                { question: "What happens when you try to enqueue into a full queue?", options: ["Overflow", "Underflow", "Segmentation fault", "Deadlock"], correct: 0 },
+                { question: "Which is an application of queues?", options: ["Job scheduling", "Recursion", "Undo in editors", "Expression evaluation"], correct: 0 },
+                { question: "Circular queue size 5, front=2, rear=4. One element is inserted. Where will rear move?", options: ["5", "0", "1", "2"], correct: 1 }
+             ], 
+          'thermal-eng': [ /* ... Thermal Engineering ke 75 MCQs ... */ 
+                { question: "Convection occurs due to:", options: ["Lattice vibrations", "Bulk motion of fluid", "Photon emission", "Surface reaction"], correct: 1 },
+                { question: "Heat transfer in vacuum is possible only by:", options: ["Conduction", "Convection", "Radiation", "Conduction + Convection"], correct: 2 },
+                { question: "Which law governs heat conduction?", options: ["Newton's law", "Stefan-Boltzmann law", "Fourier's law", "Planck's law"], correct: 2 },
+                { question: "Free convection occurs mainly because of:", options: ["Density differences due to temperature variations", "Forced fluid circulation", "Vibrations in solid lattice", "Surface tension"], correct: 0 },
+                { question: "Radiation is best described as:", options: ["Transfer by diffusion", "Transfer by electromagnetic waves", "Transfer by molecules", "Transfer by convection currents"], correct: 1 },
+                { question: "Emissivity is a measure of:", options: ["Reflectivity", "Ability to emit radiation compared to a black body", "Thermal conductivity", "Absorptivity of gases"], correct: 1 },
+                { question: "Net radiant heat exchange between two black surfaces depends on:", options: ["T₁ - T₂", "T₁² - T₂²", "T₁³ - T₂³", "T₁⁴ - T₂⁴"], correct: 3 },
+                { question: "The SI unit of thermal conductivity is:", options: ["W/m-K", "J/kg-K", "W/m²-K", "K/W"], correct: 0 },
+                { question: "The convective heat transfer coefficient has SI unit:", options: ["W/m²-K", "W/m-K", "J/kg-K", "W/K"], correct: 0 },
+                { question: "High thermal conductivity material is:", options: ["Rubber", "Wood", "Glass wool", "Aluminum"], correct: 3 },
+                { question: "Newton's law of cooling is expressed as:", options: ["q = hA(Ts - T∞)", "q = kAΔT", "q = σAT⁴", "q = mcΔT"], correct: 0 },
+                { question: "In transient conduction, temperature distribution depends on:", options: ["Time", "Space", "Both time and space", "Neither"], correct: 2 },
+                { question: "Heat loss in buildings mainly occurs through:", options: ["Walls and roofs", "Electric wiring", "Furniture", "Water pipes"], correct: 0 },
+                { question: "Roof insulation reduces:", options: ["Solar heat gain", "Heat conduction", "Energy cost", "All of these"], correct: 3 },
+                { question: "Heat exchangers are devices used to:", options: ["Store heat", "Transfer heat between two fluids", "Generate heat", "Block heat"], correct: 1 },
+                { question: "The common method for cooling laptops is:", options: ["Liquid cooling", "Heat sinks with fans", "Evaporation cooling", "Radiation"], correct: 1 },
+                { question: "Thermal paste is used between CPU and heat sink to:", options: ["Reduce contact resistance", "Increase insulation", "Reduce emissivity", "Increase electrical resistance"], correct: 0 },
+                { question: "In smartphones, heat spreading is often achieved by:", options: ["Copper or graphite sheets", "Thick insulation", "Plastic layers", "Ceramic beads"], correct: 0 },
+                { question: "In energy systems, insulation helps in:", options: ["Reducing energy losses", "Increasing heat input", "Increasing radiation", "Reducing conduction only"], correct: 0 },
+                { question: "Thermal resistance in conduction is given by:", options: ["L/kA", "kA/L", "L/A", "1/hA"], correct: 0 },
+                { question: "Automotive radiators work as:", options: ["Boilers", "Heat exchangers", "Evaporators", "Condensers"], correct: 1 },
+                { question: "Hot plate at 80°C, air at 30°C, h=10 W/m²K, A=1m². Heat loss rate is:", options: ["100 W", "500 W", "400 W", "800 W"], correct: 1 }, 
+                { question: "A black body at 300 K radiates energy at: (σ = 5.67e-8)", options: ["459 W/m²", "612 W/m²", "459 W/m²K", "729 W/m²"], correct: 0 }, 
+                { question: "Parallel thermal resistances:", options: ["Add directly", "Add inversely (1/R_total = 1/R₁ + 1/R₂)", "Multiply", "Remain same"], correct: 1 },
+                { question: "For a slab in steady-state conduction, heat transfer depends on:", options: ["Thickness, conductivity, area, and temperature difference", "Density and specific heat", "Time", "Convective coefficient"], correct: 0 },
+                { question: "1 TR (Ton of Refrigeration) equals:", options: ["211 kJ/min", "211 kJ/s", "211 kJ/h", "211 kJ/day"], correct: 0 },
+                { question: "COP of a refrigerator is given as:", options: ["Work input / Heat absorbed", "Heat absorbed / Work input", "Work output / Heat rejected", "Heat rejected / Work input"], correct: 1 },
+                { question: "If a refrigerator has COP=5, it means:", options: ["It removes 5 kW of heat per kW of work input", "It rejects 5 kW of heat per kW of work input", "It consumes 5 kW of power", "None of these"], correct: 0 },
+                { question: "In refrigeration, heat flows from:", options: ["Cold to hot (no work)", "Hot to cold (with work)", "Cold to hot (with work)", "Hot to cold (naturally)"], correct: 2 },
+                { question: "Which refrigerant was banned due to ozone depletion?", options: ["R-134a", "R-717", "R-12 (CFC)", "R-22 (HCFC)"], correct: 2 },
+                { question: "Which refrigerant is considered eco-friendly (zero ODP, low GWP)?", options: ["R-12", "R-134a", "R-22", "R-11"], correct: 1 },
+                { question: "Desirable property of refrigerant is:", options: ["High boiling point", "Toxicity", "High ODP", "High latent heat of vaporization"], correct: 3 },
+                { question: "Air conditioning is the process of controlling:", options: ["Cooling only", "Heating only", "Temperature, humidity, purity & air motion", "Ventilation only"], correct: 2 },
+                { question: "Which AC system for multi-storey buildings?", options: ["Window AC", "Split AC", "Central AC", "Package AC"], correct: 2 },
+                { question: "In central AC systems, air is distributed by:", options: ["Ducts", "Capillary tubes", "Small pipes", "Refrigerant lines only"], correct: 0 },
+                { question: "Wet bulb temperature (WBT) indicates:", options: ["Max temperature", "Heat content (Enthalpy)", "Air density", "Temperature with humidity effects"], correct: 3 },
+                { question: "Relative humidity (RH) is the ratio of:", options: ["Actual water vapor / Saturation water vapor", "Dry air / Moist air", "WBT / DBT", "Absolute humidity / Dew point"], correct: 0 },
+                { question: "In psychrometric chart, horizontal axis shows:", options: ["Relative humidity", "Wet bulb temperature", "Dry bulb temperature", "Enthalpy"], correct: 2 },
+                { question: "Air is saturated when:", options: ["RH = 0%", "RH = 50%", "RH = 100%", "WBT = DBT"], correct: 2 },
+                { question: "Cooling and dehumidification occurs below:", options: ["DBT", "WBT", "Dew point temperature", "Enthalpy"], correct: 2 },
+                { question: "Commercial refrigeration is used in:", options: ["Cold storage", "Supermarkets", "Ice plants", "All of the above"], correct: 3 },
+                { question: "Industrial refrigeration is used in:", options: ["Food processing", "Pharmaceutical industry", "Chemical plants", "All of the above"], correct: 3 },
+                { question: "Window ACs are commonly used in:", options: ["Small rooms", "Large halls", "Warehouses", "Cold storage"], correct: 0 },
+                { question: "Industrial AC applications include:", options: ["Process cooling", "Computer server cooling", "Pharmaceutical production", "All of the above"], correct: 3 },
+                { question: "Refrigeration for vaccine storage is essential to:", options: ["Maintain efficacy", "Increase shelf life", "Prevent spoilage", "All of the above"], correct: 3 },
+                { question: "Air conditioning in commercial buildings provides:", options: ["Comfort", "Humidity control", "Air purification", "All of the above"], correct: 3 },
+                { question: "HVAC systems in hospitals are for:", options: ["Comfort only", "Sterile environment and comfort", "Cooling only", "Humidity control only"], correct: 1 },
+                { question: "Automotive AC generally uses:", options: ["Vapor absorption", "Steam jet", "Air refrigeration", "Vapor compression"], correct: 3 },
+                { question: "The Ozone Depletion Potential (ODP) of R-134a is:", options: ["Zero", "0.2", "0.5", "1.0"], correct: 0 },
+                { question: "The Global Warming Potential (GWP) of CO2 is taken as:", options: ["1", "0", "100", "10"], correct: 0 },
+                { question: "Compressors are used to:", options: ["Increase liquid velocity", "Reduce pressure", "Increase gas pressure", "Store energy"], correct: 2 },
+                { question: "Rotodynamic machine is:", options: ["Centrifugal pump", "Reciprocating pump", "Hydraulic ram", "All"], correct: 0 },
+                { question: "Unit of discharge (Q) is:", options: ["m", "m²/s", "m³/s", "N/m²"], correct: 2 },
+                { question: "Hydraulic machines =", options: ["Pumps + Compressors", "Compressors + Fans", "Turbines + Nozzles", "Pumps + Turbines"], correct: 3 },
+                { question: "The term 'flow rate' in pumps refers to:", options: ["Inlet pressure", "Volume of fluid per unit time", "Velocity of fluid leaving", "Mechanical energy input"], correct: 1 },
+                { question: "Reciprocating pump delivers by:", options: ["Centrifugal action", "Positive displacement", "Free vortex", "Reaction"], correct: 1 },
+                { question: "Priming in centrifugal pump is to:", options: ["Remove air", "Reduce head", "Increase discharge", "Prevent cavitation"], correct: 0 },
+                { question: "In centrifugal pump, liquid enters:", options: ["Radially inward", "Axially", "Tangentially", "None"], correct: 1 },
+                { question: "In irrigation, centrifugal pumps are preferred because:", options: ["They handle larger volumes", "They provide higher pressure", "They are more compact", "They produce pulsating flow"], correct: 0 },
+                { question: "Foot valve is used in:", options: ["Centrifugal pump suction", "Turbine draft tube", "Compressor inlet", "None"], correct: 0 },
+                { question: "Manometric head is:", options: ["Total head imparted", "Head at suction", "Head at delivery", "Gross head"], correct: 0 },
+                { question: "In an Impulse turbine:", options: ["Pressure drops in nozzle", "Pressure drops in runner", "Both a & b", "None"], correct: 0 },
+                { question: "Pelton wheel is:", options: ["Axial impulse", "Radial reaction", "Tangential impulse", "Mixed flow"], correct: 2 },
+                { question: "Francis turbine is:", options: ["Mixed flow reaction", "Radial reaction", "Axial impulse", "None"], correct: 0 },
+                { question: "Draft tube is used in:", options: ["Impulse turbine", "Reaction turbine", "Both", "None"], correct: 1 },
+                { question: "In a Reaction turbine:", options: ["Pressure drop in runner", "Pressure drop in nozzle only", "No pressure drop", "None"], correct: 0 },
+                { question: "Steam turbines work on:", options: ["Brayton cycle", "Rankine cycle", "Otto cycle", "Diesel cycle"], correct: 1 },
+                { question: "Gas turbines work on:", options: ["Brayton cycle", "Rankine cycle", "Otto cycle", "None"], correct: 0 },
+                { question: "Pelton wheel is suitable for:", options: ["High head", "Low head", "Medium head", "None"], correct: 0 },
+                { question: "Impulse steam turbine example:", options: ["De Laval", "Parsons", "Kaplan", "None"], correct: 0 },
+                { question: "Reaction steam turbine example:", options: ["Parsons", "De Laval", "Pelton", "None"], correct: 0 },
+                { question: "Gas turbines are widely used in:", options: ["Aircraft", "Dams", "Irrigation", "Automobiles (IC engines)"], correct: 0 },
+                { question: "Water jet angle in Pelton wheel:", options: ["45°", "60°", "90°", "Tangential"], correct: 3 },
+                { question: "Compressors in HVAC:", options: ["Pump water", "Raise refrigerant Pressure", "Cool air directly", "None"], correct: 1 },
+                { question: "Gas turbines are used in:", options: ["Power plants", "Ships", "Aircraft", "All of the above"], correct: 3 }
+            ]
+        };
+        const subjectTabs = document.getElementById('subject-tabs');
+        const quizBox = document.getElementById('quiz-box');
+        const quizContent = document.getElementById('quiz-content');
+        const nextBtn = document.getElementById('next-btn');
+        const questionCounter = document.getElementById('question-counter');
+        const aiExplanationBox = document.getElementById('ai-explanation-box');
+        const aiGenerateQuizBtn = document.getElementById('ai-generate-quiz-btn');
+        const resultModal = document.getElementById('result-modal');
+        const scoreText = document.getElementById('score-text');
+        const scoreCircle = document.getElementById('score-circle');
+        const scoreMessage = document.getElementById('score-message');
+        const restartQuizBtn = document.getElementById('restart-quiz-btn');
+
+        let currentSubject = '';
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let questions = [];
+
+        // Sabhi functions (startQuiz, displayQuestion, selectAnswer, etc.) yahaan hain...
+         if(subjectTabs) {
+             subjectTabs.addEventListener('click', e => {
+                 if(e.target.tagName === 'BUTTON') {
+                     currentSubject = e.target.dataset.subject;
+                     startQuiz(currentSubject);
+                     document.querySelectorAll('.subject-tab').forEach(tab => tab.classList.remove('active'));
+                     e.target.classList.add('active');
+                 }
+             });
+        }
+
+        function startQuiz(subject, generatedQuestions = null) {
+            currentQuestionIndex = 0;
+            score = 0;
+            questions = generatedQuestions ? generatedQuestions : mcqs[subject];
+            
+            if (!quizBox || !quizContent) {
+                console.error("Quiz box or content element not found!");
+                return;
+            }
+
+            if (!questions || questions.length === 0) {
+                console.error("No questions found for subject:", subject);
+                quizContent.innerHTML = `<p class="text-red-500">Error: No questions loaded for this subject.</p>`;
+                quizBox.classList.remove('hidden');
+                return;
+            }
+
+            quizBox.classList.remove('hidden');
+            quizBox.style.transform = 'scale(0.9)';
+            quizBox.style.opacity = '0';
+            setTimeout(() => {
+                quizBox.style.transform = 'scale(1)';
+                quizBox.style.opacity = '1';
+            }, 50); // Small delay for animation
+
+            if(nextBtn) nextBtn.classList.add('hidden');
+            if(aiExplanationBox) aiExplanationBox.classList.add('hidden');
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            if (!quizContent || !questionCounter) return;
+
+            if (currentQuestionIndex >= questions.length) {
+                showResults();
+                return;
+            }
+            
+            const questionData = questions[currentQuestionIndex];
+            if (!questionData || !questionData.options || !Array.isArray(questionData.options)) {
+                console.error("Invalid question data at index", currentQuestionIndex, ":", questionData);
+                currentQuestionIndex++; // Skip invalid question
+                displayQuestion(); // Try next question
+                return;
+            }
+
+            let optionsHtml = '';
+            questionData.options.forEach((option, index) => {
+                // Ensure option is a string or number before displaying
+                 const optionText = (typeof option === 'string' || typeof option === 'number') ? option : JSON.stringify(option);
+                optionsHtml += `<div class="quiz-option bg-white p-4 rounded-lg shadow-sm mb-3" data-index="${index}">
+                    <span class="font-semibold">${String.fromCharCode(65 + index)}.</span> ${optionText}
+                </div>`;
+            });
+
+            quizContent.innerHTML = `
+                <h3 class="text-xl font-bold mb-6">${questionData.question || `Question ${currentQuestionIndex+1}`}</h3>
+                <div id="options-container">${optionsHtml}</div>
+            `;
+            
+            questionCounter.textContent = `Question ${currentQuestionIndex + 1} / ${questions.length}`;
+            if(aiExplanationBox) {
+                aiExplanationBox.classList.add('hidden');
+                aiExplanationBox.innerHTML = '';
+            }
+            
+            document.querySelectorAll('.quiz-option').forEach(option => {
+                option.addEventListener('click', selectAnswer);
+            });
+            if(nextBtn) nextBtn.classList.add('hidden');
+        }
+
+        function selectAnswer(e) {
+            const selectedOption = e.currentTarget;
+            const selectedIndex = parseInt(selectedOption.dataset.index);
+             if (isNaN(selectedIndex) || currentQuestionIndex >= questions.length) return; // Basic validation
+
+            const correctIndex = questions[currentQuestionIndex].correct;
+
+            document.querySelectorAll('.quiz-option').forEach(option => {
+                option.removeEventListener('click', selectAnswer);
+                option.classList.add('disabled'); // Disable options
+            });
+
+             // Validate correctIndex
+             if (typeof correctIndex !== 'number' || correctIndex < 0 || correctIndex >= questions[currentQuestionIndex].options.length) {
+                 console.error("Invalid correct index for question", currentQuestionIndex, ":", correctIndex);
+                 // Highlight selected only, no correct/incorrect marking
+                 selectedOption.style.borderColor = '#ccc'; 
+             } else {
+                 if(selectedIndex === correctIndex) {
+                     score++;
+                     selectedOption.classList.add('correct');
+                 } else {
+                     selectedOption.classList.add('incorrect');
+                     const correctOption = document.querySelector(`.quiz-option[data-index='${correctIndex}']`);
+                     if(correctOption) correctOption.classList.add('correct');
+                 }
+             }
+            
+            // Add explain button only if quizContent exists
+             if(quizContent) {
+                 const explainBtn = document.createElement('button');
+                 explainBtn.id = 'ai-explain-btn';
+                 explainBtn.className = 'text-sm text-indigo-600 font-semibold hover:text-indigo-800 transition flex items-center gap-1 mt-4';
+                 explainBtn.innerHTML = `
+                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                     <span>Explain Answer</span>
+                     <div class="loader w-4 h-4 border-t-indigo-600 border-2 hidden"></div>
+                 `;
+                 quizContent.appendChild(explainBtn);
+                 explainBtn.addEventListener('click', handleAiExplanation);
+             }
+
+            // Automatic next question
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if(currentQuestionIndex < questions.length) {
+                    displayQuestion();
+                } else {
+                    showResults();
+                }
+            }, 1500); // 1.5 second delay
+        }
+
+        async function handleAiExplanation(e) {
+            const btn = e.currentTarget;
+            const loader = btn.querySelector('.loader');
+            const btnText = btn.querySelector('span');
+
+            // Elements check
+            if (!btn || !loader || !btnText || !aiExplanationBox) return;
+
+             // Question data check
+             if (currentQuestionIndex >= questions.length || !questions[currentQuestionIndex]) return;
+
+            btn.disabled = true;
+            loader.classList.remove('hidden');
+            btnText.textContent = 'Generating...';
+
+            const questionData = questions[currentQuestionIndex];
+             // Ensure data is valid before forming prompt
+             if (!questionData.question || !Array.isArray(questionData.options) || typeof questionData.correct !== 'number') {
+                 aiExplanationBox.innerHTML = `<p class="text-red-500">Cannot generate explanation due to invalid question data.</p>`;
+                 aiExplanationBox.classList.remove('hidden');
+                 btn.remove();
+                 return;
+             }
+
+            const prompt = `
+                Question: "${questionData.question}"
+                Options: ${questionData.options.join(", ")}
+                Correct Answer: "${questionData.options[questionData.correct]}"
+                
+                Please provide a brief, simple explanation for why this is the correct answer. Focus on the core concept.
+            `;
+            
+            const explanation = await callGeminiApi(prompt, "You are a helpful tutor. Explain the concept clearly and concisely for a student.");
+            
+            aiExplanationBox.innerHTML = `
+                <p class="font-bold text-indigo-700">AI Explanation:</p>
+                <p class="text-gray-700 mt-1">${explanation}</p> <!-- Basic sanitization might be needed here depending on API response -->
+            `;
+            aiExplanationBox.classList.remove('hidden');
+            btn.remove();
+        }
+        
+        // --- AI Quiz Generation ---
+         if (aiGenerateQuizBtn) {
+             aiGenerateQuizBtn.addEventListener('click', async () => {
+                 if (!currentSubject) {
+                     alert("Please select a subject first!");
+                     return;
+                 }
+                 
+                 const btnText = document.getElementById('ai-generate-btn-text');
+                 const loader = document.getElementById('ai-generate-loader');
+                 const subjectTab = document.querySelector(`.subject-tab[data-subject='${currentSubject}']`);
+
+                 if (!btnText || !loader || !subjectTab) return; // Check elements exist
+                 
+                 btnText.classList.add('hidden');
+                 loader.classList.remove('hidden');
+                 aiGenerateQuizBtn.disabled = true;
+
+                 const subjectName = subjectTab.textContent;
+                 const prompt = `Generate a new set of 5 multiple-choice questions for the subject "${subjectName}".
+                 For each question, provide:
+                 1. The question text (string).
+                 2. An array of 4 options (array of strings).
+                 3. The 0-based index of the correct option (number).
+                 
+                 Respond ONLY with a valid JSON array of these question objects, like this example:
+                 [{"question": "Q1?", "options": ["A", "B", "C", "D"], "correct": 0}, {"question": "Q2?", "options": ["W", "X", "Y", "Z"], "correct": 2}]
+                 Do not include any text before or after the JSON array. Ensure options are strings.
+                 `;
+                 
+                 try {
+                     const responseText = await callGeminiApi(prompt, "You are a quiz generation bot. Output ONLY the requested JSON array.");
+                     
+                     // Attempt to parse the JSON directly, assuming the Cloud Function returns clean JSON
+                     let generatedQuestions = JSON.parse(responseText);
+
+                     // Basic validation of the generated questions structure
+                     if (!Array.isArray(generatedQuestions) || generatedQuestions.length === 0 || 
+                         !generatedQuestions.every(q => q.question && Array.isArray(q.options) && typeof q.correct === 'number')) {
+                          throw new Error("AI returned data in an unexpected format.");
+                     }
+                     
+                     startQuiz(currentSubject, generatedQuestions);
+
+                 } catch (error) {
+                     console.error("AI quiz generation failed:", error);
+                     if (quizContent) quizContent.innerHTML = `<p class="text-red-500">Error generating AI quiz: ${error.message}. Please try again.</p>`;
+                 } finally {
+                     btnText.classList.remove('hidden');
+                     loader.classList.add('hidden');
+                     aiGenerateQuizBtn.disabled = false;
+                 }
+             });
+         }
+
+
+        function showResults() {
+             if (!resultModal || !scoreText || !scoreCircle || !scoreMessage) return;
+
+            if (!questions || questions.length === 0) {
+                 // Handle case where quiz ended prematurely or no questions loaded
+                 scoreText.textContent = `N/A`;
+                 scoreMessage.textContent = "Could not calculate score (no questions).";
+            } else {
+                 const percentage = Math.round((score / questions.length) * 100);
+                 scoreText.textContent = `${percentage}%`;
+                 
+                 const radius = scoreCircle.r.baseVal.value;
+                 const circumference = radius * 2 * Math.PI;
+                 const offset = circumference - (percentage / 100) * circumference;
+                 
+                 // Apply animation slightly delayed
+                 setTimeout(() => {
+                     scoreCircle.style.strokeDashoffset = offset;
+                 }, 100);
+                 
+                 if (percentage >= 80) {
+                     scoreMessage.textContent = "Excellent! You're a true master of this subject.";
+                 } else if (percentage >= 50) {
+                     scoreMessage.textContent = "Great job! A little more practice and you'll be an expert.";
+                 } else {
+                     scoreMessage.textContent = "Good effort! Keep practicing to improve your score.";
+                 }
+            }
+
+            if(quizBox) quizBox.classList.add('hidden'); // Hide quiz box if it was visible
+            resultModal.classList.remove('hidden');
+        }
+        
+        if (restartQuizBtn) {
+            restartQuizBtn.addEventListener('click', () => {
+                if (resultModal && scoreCircle) {
+                    resultModal.classList.add('hidden');
+                    scoreCircle.style.strokeDashoffset = 283; // Reset circle animation
+                }
+                document.querySelectorAll('.subject-tab').forEach(tab => tab.classList.remove('active'));
+            });
+        }
+
+        // Initialize Firebase on window load
+         window.addEventListener('load', () => {
+            // Only setup Firebase if initialization didn't fail earlier
+             if (typeof app !== 'undefined') { 
+                 setupFirebase();
+             }
+             observeAnimations(); // Start observing animations after load
+        });
+
+    </script>
+</body>
+</html>
+
